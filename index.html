@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="theme-color" content="#1a1410" />
+<title>The World in Your Palm</title>
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+<div id="app">
+  <canvas id="scene"></canvas>
+  <div id="vignette"></div>
+
+  <!-- Title -->
+  <header id="title-bar">
+    <h1>The World in Your Palm</h1>
+    <div id="time-display">Day 1 · 07:00 · Dawn · Spring</div>
+  </header>
+
+  <!-- Camera views -->
+  <nav id="views" aria-label="Camera views">
+    <button class="view-btn" data-view="overview">Overview</button>
+    <button class="view-btn" data-view="lake">Lake</button>
+    <button class="view-btn" data-view="peaks">Peaks</button>
+    <button class="view-btn" data-view="falls">Falls</button>
+    <button class="view-btn" data-view="canopy">Canopy</button>
+  </nav>
+
+  <!-- Control panel -->
+  <aside id="controls">
+    <div class="panel-head">
+      <span class="panel-title">Conditions</span>
+      <button id="btn-panel-toggle" class="panel-toggle" aria-label="Toggle panel">–</button>
+    </div>
+
+    <div class="panel-body">
+      <div class="panel-section">
+        <label for="speed">Time <span id="speed-val">12×</span></label>
+        <input type="range" id="speed" min="0" max="7" value="3" step="1" />
+        <div class="ticks"><span>paused</span><span>1×</span><span>30×</span><span>500×</span></div>
+      </div>
+
+      <div class="panel-section">
+        <label for="rain">Rainfall <span id="rain-val">Calm</span></label>
+        <input type="range" id="rain" min="0" max="100" value="22" step="1" />
+      </div>
+
+      <div class="panel-section">
+        <label for="temp">Temperature <span id="temp-val">Mild</span></label>
+        <input type="range" id="temp" min="0" max="100" value="56" step="1" />
+      </div>
+
+      <div class="panel-section">
+        <label for="wind">Wind <span id="wind-val">Breeze</span></label>
+        <input type="range" id="wind" min="0" max="100" value="25" step="1" />
+      </div>
+
+      <div class="panel-section">
+        <span class="section-label">Disturbances</span>
+        <div class="btn-row">
+          <button id="btn-storm" class="btn-small">Storm</button>
+          <button id="btn-drought" class="btn-small">Drought</button>
+          <button id="btn-fire" class="btn-small">Wildfire</button>
+        </div>
+      </div>
+
+      <div class="panel-section">
+        <div class="btn-row">
+          <button id="btn-pause" class="btn">Pause</button>
+          <button id="btn-reset" class="btn">Reset</button>
+        </div>
+        <button id="btn-demo" class="btn demo-btn">Watch a transformation</button>
+        <button id="btn-info" class="btn info-btn">How this world works</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Ecology readout -->
+  <div id="hud">
+    <div class="hud-head">
+      <span class="hud-title">Ecosystem</span>
+      <span id="hud-season" class="hud-season">Summer</span>
+    </div>
+
+    <div class="hud-item">
+      <span class="hud-label">Water</span>
+      <div class="bar"><div id="bar-water" class="bar-fill water"></div></div>
+      <span id="hud-water" class="hud-val">—</span>
+    </div>
+    <div class="hud-item">
+      <span class="hud-label">Soil</span>
+      <div class="bar"><div id="bar-soil" class="bar-fill soil"></div></div>
+      <span id="hud-soil" class="hud-val">—</span>
+    </div>
+    <div class="hud-item">
+      <span class="hud-label">Foliage</span>
+      <div class="bar"><div id="bar-growth" class="bar-fill growth"></div></div>
+      <span id="hud-growth" class="hud-val">—</span>
+    </div>
+    <div class="hud-item">
+      <span class="hud-label">Wildlife</span>
+      <div class="bar"><div id="bar-wild" class="bar-fill wildlife"></div></div>
+      <span id="hud-wild" class="hud-val">—</span>
+    </div>
+    <div class="hud-item">
+      <span class="hud-label">Health</span>
+      <div class="bar"><div id="bar-health" class="bar-fill health"></div></div>
+      <span id="hud-health" class="hud-val">—</span>
+    </div>
+
+    <div id="hud-note">Balanced and green</div>
+  </div>
+
+  <!-- Discovery toast -->
+  <div id="discovery" class="hidden" role="status" aria-live="polite">
+    <span id="discovery-icon" aria-hidden="true"><svg viewBox="0 0 12 12" width="11" height="11"><path d="M6 0.6 L7.5 4.5 L11.4 6 L7.5 7.5 L6 11.4 L4.5 7.5 L0.6 6 L4.5 4.5 Z" fill="currentColor"/></svg></span>
+    <span id="discovery-text"></span>
+  </div>
+
+  <!-- Info modal / ecological model -->
+  <div id="info-modal" class="modal hidden">
+    <div class="modal-content">
+      <button id="btn-close-info" class="modal-close" aria-label="Close">×</button>
+      <h2>The Living Model</h2>
+      <p class="lede">A closed diorama. Every condition moves through the whole system — nothing is decoration.</p>
+
+      <div class="model-grid">
+        <div class="model-node">
+          <div class="node-icon">☂</div>
+          <h3>Rain</h3>
+          <p>Fills the lake and river, soaks the soil, and feeds the spillway. Long rain floods the banks; drought cracks the lakebed.</p>
+        </div>
+        <div class="model-node">
+          <div class="node-icon">❦</div>
+          <h3>Soil → Plants</h3>
+          <p>Moisture sets growth. Trees leaf out and grass thickens when it is wet; both yellow, thin and die back when it is dry.</p>
+        </div>
+        <div class="model-node">
+          <div class="node-icon">☀</div>
+          <h3>Temperature → Season</h3>
+          <p>Cold turns the island to frost, bare branches and ice. Warmth brings lush summer. In between, autumn gilds the canopy.</p>
+        </div>
+        <div class="model-node">
+          <div class="node-icon">≋</div>
+          <h3>Wind</h3>
+          <p>Bends grass and canopy, drives cloud and rain across the sky, roughens the lake, and pushes a wildfire faster.</p>
+        </div>
+        <div class="model-node">
+          <div class="node-icon">✧</div>
+          <h3>Wildlife</h3>
+          <p>Birds shelter in storms, fish rise in calm warm water, deer graze at dawn and dusk, fireflies only at warm nightfall.</p>
+        </div>
+        <div class="model-node">
+          <div class="node-icon">✦</div>
+          <h3>Disturbance → Memory</h3>
+          <p>Fire scorches the ground and kills foliage. The scars persist, then green returns slowly. Floods erode the shore; the lake recedes.</p>
+        </div>
+      </div>
+
+      <p class="hint">Drag to orbit · Scroll or pinch to zoom · Tap the ground to inspect what lives there · Watch at dawn, dusk and midnight</p>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div id="loading">
+    <div class="loading-spinner"></div>
+    <div class="loading-text">Crafting a tiny world…</div>
+  </div>
+</div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
